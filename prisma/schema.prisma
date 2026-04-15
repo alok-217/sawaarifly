@@ -1,0 +1,339 @@
+// SawaariFy — Prisma Schema (MVP)
+// Stack: PostgreSQL + PostGIS
+// Generated: Sprint 0
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum PrimaryRole {
+  MAALIK
+  KIRAYDAAR
+  BOTH
+}
+
+enum Language {
+  EN
+  HI
+  HNG
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  AADHAAR
+  PAN
+  DRIVING_LICENSE
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VehicleCategory {
+  SCOOTY
+  MOTORCYCLE
+  CAR
+  AUTO
+  ERICKSHAW
+  BICYCLE
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  ELECTRIC
+  CNG
+}
+
+enum Transmission {
+  MANUAL
+  AUTOMATIC
+}
+
+enum VehicleStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  PAUSED
+  SUSPENDED
+}
+
+enum AvailabilityType {
+  AVAILABLE
+  BLOCKED
+  BOOKED
+}
+
+enum PickupMethod {
+  SELF_PICKUP
+  HOME_DELIVERY
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  PARTIAL_REFUND
+}
+
+enum InspectionType {
+  PRE
+  POST
+}
+
+enum PaymentType {
+  RENT
+  DEPOSIT
+  REFUND
+  PAYOUT
+}
+
+enum PaymentTxStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ReviewRole {
+  KIRAYDAAR_RATED_MAALIK
+  MAALIK_RATED_KIRAYDAAR
+}
+
+// ─────────────────────────────────────────────
+// Models
+// ─────────────────────────────────────────────
+
+model User {
+  id           String      @id @default(cuid())
+  phone        String      @unique
+  email        String?     @unique
+  name         String?
+  photo_url    String?
+  primary_role PrimaryRole @default(KIRAYDAAR)
+  language     Language    @default(HI)
+  kyc_status   KycStatus   @default(PENDING)
+  trust_score  Int         @default(50)
+  current_city String?
+  created_at   DateTime    @default(now())
+  updated_at   DateTime    @updatedAt
+
+  // Relations
+  documents             Document[]
+  vehicles              Vehicle[]
+  bookings_as_kiraydaar Booking[]       @relation("KiraydaarBookings")
+  bookings_as_maalik    Booking[]       @relation("MaalikBookings")
+  reviews_given         Review[]        @relation("ReviewsGiven")
+  reviews_received      Review[]        @relation("ReviewsReceived")
+  chat_messages         ChatMessage[]
+  notifications         Notification[]
+  verified_documents    Document[]      @relation("VerifiedDocuments")
+}
+
+model Document {
+  id          String         @id @default(cuid())
+  user_id     String
+  type        DocumentType
+  file_url    String
+  ocr_data    Json?
+  status      DocumentStatus @default(PENDING)
+  verified_by String?
+  verified_at DateTime?
+
+  // Relations
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  verifier User? @relation("VerifiedDocuments", fields: [verified_by], references: [id])
+}
+
+model Vehicle {
+  id                String          @id @default(cuid())
+  maalik_id         String
+  category          VehicleCategory
+  brand             String
+  model             String
+  year              Int
+  fuel              FuelType
+  transmission      Transmission
+  reg_number        String          @unique
+  insurance_expiry  DateTime
+  puc_expiry        DateTime
+  photos            String[]
+  price_per_hour    Decimal         @db.Decimal(10, 2)
+  price_per_day     Decimal         @db.Decimal(10, 2)
+  price_per_week    Decimal         @db.Decimal(10, 2)
+  deposit_amount    Decimal         @db.Decimal(10, 2)
+  location_lat      Float
+  location_lng      Float
+  pincode           String
+  city              String
+  service_radius_km Int             @default(10)
+  allows_delivery   Boolean         @default(false)
+  status            VehicleStatus   @default(DRAFT)
+
+  // Relations
+  maalik       User           @relation(fields: [maalik_id], references: [id], onDelete: Restrict)
+  availability Availability[]
+  bookings     Booking[]
+
+  @@index([city, pincode])
+}
+
+model Availability {
+  id         String           @id @default(cuid())
+  vehicle_id String
+  date_from  DateTime
+  date_to    DateTime
+  type       AvailabilityType @default(AVAILABLE)
+
+  // Relations
+  vehicle Vehicle @relation(fields: [vehicle_id], references: [id], onDelete: Cascade)
+
+  @@index([vehicle_id, date_from, date_to])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  vehicle_id      String
+  kiraydaar_id    String
+  maalik_id       String
+  start_at        DateTime
+  end_at          DateTime
+  pickup_method   PickupMethod  @default(SELF_PICKUP)
+  base_amount     Decimal       @db.Decimal(10, 2)
+  delivery_fee    Decimal       @default(0) @db.Decimal(10, 2)
+  gst_amount      Decimal       @db.Decimal(10, 2)
+  deposit_amount  Decimal       @db.Decimal(10, 2)
+  total_amount    Decimal       @db.Decimal(10, 2)
+  status          BookingStatus @default(REQUESTED)
+  payment_status  PaymentStatus @default(PENDING)
+  agreement_pdf_url String?
+  booking_code    String        @unique @db.Char(8)
+  created_at      DateTime      @default(now())
+
+  // Relations
+  vehicle      Vehicle       @relation(fields: [vehicle_id], references: [id], onDelete: Restrict)
+  kiraydaar    User          @relation("KiraydaarBookings", fields: [kiraydaar_id], references: [id], onDelete: Restrict)
+  maalik       User          @relation("MaalikBookings", fields: [maalik_id], references: [id], onDelete: Restrict)
+  inspections  Inspection[]
+  payments     Payment[]
+  reviews      Review[]
+  chat_messages ChatMessage[]
+
+  @@index([kiraydaar_id])
+  @@index([maalik_id])
+}
+
+model Inspection {
+  id                      String         @id @default(cuid())
+  booking_id              String
+  type                    InspectionType
+  photos                  String[]
+  odometer_reading        Int?
+  notes                   String?
+  signed_by_maalik_at     DateTime?
+  signed_by_kiraydaar_at  DateTime?
+
+  // Relations
+  booking Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                  String          @id @default(cuid())
+  booking_id          String
+  type                PaymentType
+  amount              Decimal         @db.Decimal(10, 2)
+  razorpay_order_id   String?
+  razorpay_payment_id String?
+  status              PaymentTxStatus @default(PENDING)
+  created_at          DateTime        @default(now())
+
+  // Relations
+  booking Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id          String     @id @default(cuid())
+  booking_id  String
+  reviewer_id String
+  reviewee_id String
+  role        ReviewRole
+  rating      Int
+  text        String?
+  photos      String[]
+  flagged     Boolean    @default(false)
+
+  // Relations
+  booking  Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  reviewer User    @relation("ReviewsGiven", fields: [reviewer_id], references: [id], onDelete: Restrict)
+  reviewee User    @relation("ReviewsReceived", fields: [reviewee_id], references: [id], onDelete: Restrict)
+
+  @@unique([booking_id, reviewer_id])
+}
+
+model ChatMessage {
+  id          String    @id @default(cuid())
+  booking_id  String
+  sender_id   String
+  body        String
+  attachments String[]
+  sent_at     DateTime  @default(now())
+  read_at     DateTime?
+
+  // Relations
+  booking Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  sender  User    @relation(fields: [sender_id], references: [id], onDelete: Restrict)
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  user_id    String
+  type       String
+  title      String
+  body       String
+  deep_link  String?
+  read       Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, read])
+}
+
+model Region {
+  id          String    @id @default(cuid())
+  city        String
+  area        String
+  pincode     String
+  is_active   Boolean   @default(false)
+  launched_at DateTime?
+
+  @@unique([city, area, pincode])
+  @@index([pincode])
+}
