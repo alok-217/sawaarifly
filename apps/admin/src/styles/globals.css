@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand */
+    --color-primary:    #1B2D4F;
+    --color-accent:     #E8913A;
+
+    /* Semantic */
+    --color-success:    #2E7D32;
+    --color-error:      #C62828;
+    --color-warning:    #F57F17;
+
+    /* Surface */
+    --color-background: #F8F9FA;
+    --color-surface:    #FFFFFF;
+
+    /* Text */
+    --color-text-primary:   #1A1A1A;
+    --color-text-secondary: #6B7280;
+
+    /* Spacing scale */
+    --spacing-1:  4px;
+    --spacing-2:  8px;
+    --spacing-3:  12px;
+    --spacing-4:  16px;
+    --spacing-5:  20px;
+    --spacing-6:  24px;
+    --spacing-8:  32px;
+    --spacing-12: 48px;
+
+    /* Typography */
+    --font-sans: 'Noto Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color:            var(--color-text-primary);
+    font-family:      var(--font-sans);
+    font-size:        16px;
+    line-height:      1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-sawaarifly-navy text-white font-semibold px-6 py-3 rounded-lg
+           hover:opacity-90 active:scale-95 transition-all duration-150;
+  }
+
+  .btn-accent {
+    @apply bg-sawaarifly-amber text-white font-semibold px-6 py-3 rounded-lg
+           hover:opacity-90 active:scale-95 transition-all duration-150;
+  }
+
+  .card {
+    @apply bg-white rounded-xl p-4 shadow-sm;
+  }
+
+  .input-base {
+    @apply w-full border border-gray-200 rounded-lg px-4 py-3 text-sm
+           focus:outline-none focus:ring-2 focus:ring-sawaarifly-navy/30
+           placeholder:text-gray-400;
+  }
+}
