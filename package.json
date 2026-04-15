@@ -1,8 +1,21 @@
 {
   "name": "sawaarifly",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
-  "devDependencies": {
-    "nx": "22.6.5"
-  }
+  "scripts": {
+    "dev:mobile": "pnpm --filter mobile dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:backend": "pnpm --filter backend dev"
+  },
+  "pnpm": {
+    "workspaces": [
+      "apps/*",
+      "backend"
+    ]
+  },
+  "workspaces": [
+    "apps/*",
+    "backend"
+  ]
 }
