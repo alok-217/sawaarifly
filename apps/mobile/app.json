@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "SawaariFy",
+    "slug": "sawaarifly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "sawaarifly",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "ios": {
+      "bundleIdentifier": "com.sawaarifly.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "SawaariFy uses your location to find vehicles near you.",
+        "NSLocationAlwaysUsageDescription": "SawaariFy uses your location to find vehicles near you.",
+        "NSCameraUsageDescription": "SawaariFy needs camera access to upload vehicle and document photos."
+      }
+    },
+    "android": {
+      "package": "com.sawaarifly.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SawaariFy uses your location to find vehicles near you."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
