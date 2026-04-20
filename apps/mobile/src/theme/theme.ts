@@ -51,25 +51,25 @@ export const baseStyles = StyleSheet.create({
     color:      Colors.textPrimary,
     fontSize:   FontSize.base,
     lineHeight: LineHeight.base,
-    fontFamily: FontFamily.regular,
+    fontFamily: FontFamily.regular ?? undefined,
   },
   textSecondary: {
     color:      Colors.textSecondary,
     fontSize:   FontSize.sm,
     lineHeight: LineHeight.sm,
-    fontFamily: FontFamily.regular,
+    fontFamily: FontFamily.regular ?? undefined,
   },
   heading: {
     color:      Colors.textPrimary,
     fontSize:   FontSize['2xl'],
     lineHeight: LineHeight['2xl'],
-    fontFamily: FontFamily.bold,
+    fontFamily: FontFamily.bold ?? undefined,
   },
   subheading: {
     color:      Colors.textPrimary,
     fontSize:   FontSize.xl,
     lineHeight: LineHeight.xl,
-    fontFamily: FontFamily.semiBold,
+    fontFamily: FontFamily.semiBold ?? undefined,
   },
 
   // Buttons
@@ -90,7 +90,7 @@ export const baseStyles = StyleSheet.create({
   btnLabel: {
     color:      Colors.surface,
     fontSize:   FontSize.base,
-    fontFamily: FontFamily.semiBold,
+    fontFamily: FontFamily.semiBold ?? undefined,
   },
 })
 

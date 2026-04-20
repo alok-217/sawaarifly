@@ -1,32 +1,14 @@
-import { Platform } from 'react-native'
-
 /**
  * SawaariFy typography scale.
- * Body font: Noto Sans (supports Devanagari for Hindi).
- * Platform fallbacks ensure correct rendering on both iOS and Android.
+ * Using system fonts for now (safe on both iOS and Android in Expo Go).
+ * Will swap to Noto Sans via expo-font once native build is set up.
  */
 
 export const FontFamily = {
-  regular: Platform.select({
-    android: 'NotoSans-Regular',
-    ios:     'NotoSans-Regular',
-    default: 'System',
-  }),
-  medium: Platform.select({
-    android: 'NotoSans-Medium',
-    ios:     'NotoSans-Medium',
-    default: 'System',
-  }),
-  semiBold: Platform.select({
-    android: 'NotoSans-SemiBold',
-    ios:     'NotoSans-SemiBold',
-    default: 'System',
-  }),
-  bold: Platform.select({
-    android: 'NotoSans-Bold',
-    ios:     'NotoSans-Bold',
-    default: 'System',
-  }),
+  regular:  undefined,
+  medium:   undefined,
+  semiBold: undefined,
+  bold:     undefined,
 } as const
 
 export const FontSize = {

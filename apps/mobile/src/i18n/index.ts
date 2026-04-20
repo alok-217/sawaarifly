@@ -1,9 +1,9 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import en  from '../../../../../shared/i18n/en.json'
-import hi  from '../../../../../shared/i18n/hi.json'
-import hng from '../../../../../shared/i18n/hng.json'
+import en  from '../../../../shared/i18n/en.json'
+import hi  from '../../../../shared/i18n/hi.json'
+import hng from '../../../../shared/i18n/hng.json'
 
 export type SupportedLanguage = 'en' | 'hi' | 'hng'
 
@@ -24,7 +24,6 @@ i18n
     interpolation: {
       escapeValue: false, // React handles XSS
     },
-    compatibilityJSON: 'v4',
   })
 
 export default i18n
